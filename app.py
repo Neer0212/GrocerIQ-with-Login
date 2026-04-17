@@ -1,8 +1,7 @@
 # ============================================================
+
 # GrocerIQ - AI-Based Grocery Intelligence System
-# Author  : Neer Marvaniya
-# Course  : Python for Data Science (BTCE403T)
-# Semester: IV, BTech CE
+
 # ============================================================
 
 # -- Importing required modules --
