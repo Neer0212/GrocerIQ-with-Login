@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}My Inventory{% endblock %}
+
+{% block content %}
+<h1>📦 My Grocery Inventory</h1>
+<p class="subtitle">Track your household stock with AI-powered predictions</p>
+
+<!-- Stat Cards -->
+<div class="grid4" style="margin-bottom:1.5rem;">
+    <div class="stat">
+        <div class="stat-val">{{ total_items }}</div>
+        <div class="stat-lbl">Total Items</div>
+    </div>
+    <div class="stat">
+        <div class="stat-val" style="color:var(--red);">{{ critical_count }}</div>
+        <div class="stat-lbl">Critical (≤2 days)</div>
+    </div>
+    <div class="stat">
+        <div class="stat-val" style="color:var(--yellow);">{{ shopping_list | length }}</div>
+        <div class="stat-lbl">Buy Soon (≤5 days)</div>
+    </div>
+    <div class="stat">
+        <div class="stat-val" style="color:var(--green);">{{ total_items - (shopping_list | length) }}</div>
+        <div class="stat-lbl">Well Stocked</div>
+    </div>
+</div>
+
+<!-- Inventory Table -->
+<div class="card" style="margin-bottom:1.5rem;">
+    <div class="section-hdr">🧺 Your Inventory</div>
+    {% if inventory %}
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th><th>Category</th><th>Stock</th>
+                <th>Daily Use</th><th>Days Left</th><th>Status</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in inventory %}
+        <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td><span class="tag">{{ item.category }}</span></td>
+            <td class="mono">{{ item.current_stock }} {{ item.unit }}</td>
+            <td class="mono">{{ item.consumption_rate }}/day</td>
+            <td class="mono">
+                {% if item.days_left == 0 %}<span style="color:var(--red);">Out of stock</span>
+                {% elif item.days_left >= 999 %}<span style="color:var(--green);">∞</span>
+                {% else %}{{ item.days_left }} days{% endif %}
+            </td>
+            <td><span class="badge badge-{{ item.status }}">{{ item.status | upper }}</span></td>
+            <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" onclick="openUpdate({{ item.id }}, '{{ item.name }}', {{ item.current_stock }})">Update</button>
+                <button class="btn btn-blue btn-sm"  onclick="openUsage({{ item.id }}, '{{ item.name }}', '{{ item.unit }}')">Log Use</button>
+                <form method="POST" action="/user/delete_item/{{ item.id }}" style="display:inline;" onsubmit="return confirm('Delete {{ item.name }}?');">
+                    <button class="btn btn-red btn-sm" type="submit">✕</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <p style="font-size:2rem; margin-bottom:0.5rem;">📭</p>
+        <p>No items yet — add your first grocery item below!</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Item -->
+<div class="card" style="margin-bottom:1.5rem;">
+    <div class="section-hdr">➕ Add New Item</div>
+    <form method="POST" action="/user/add_item">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1rem;">
+            <div><label>Item Name</label><input type="text" name="name" placeholder="e.g. Milk" required /></div>
+            <div>
+                <label>Category</label>
+                <select name="category">
+                    <option>Dairy</option><option>Grains</option><option>Lentils</option>
+                    <option>Vegetables</option><option>Fruits</option><option>Oils</option>
+                    <option>Pantry</option><option>Beverages</option><option>Other</option>
+                </select>
+            </div>
+            <div><label>Current Stock</label><input type="number" name="current_stock" step="0.01" min="0" placeholder="2.5" required /></div>
+            <div>
+                <label>Unit</label>
+                <select name="unit">
+                    <option>kg</option><option>g</option><option>litres</option>
+                    <option>ml</option><option>units</option><option>packets</option>
+                </select>
+            </div>
+            <div><label>Daily Use (approx.)</label><input type="number" name="consumption_rate" step="0.001" min="0" placeholder="0.5" required /></div>
+            <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-green" style="width:100%;">Add Item</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Shopping Preview -->
+{% if shopping_list %}
+<div class="card">
+    <div class="section-hdr">🛒 Needs Restocking Soon</div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.8rem;">
+    {% for item in shopping_list %}
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:0.6rem 1rem;">
+            <div style="font-weight:600;">{{ item.name }}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Buy {{ item.suggested_qty }} {{ item.unit }}</div>
+            <span class="badge badge-{{ item.priority | lower }}" style="margin-top:0.3rem;">{{ item.priority }}</span>
+        </div>
+    {% endfor %}
+    </div>
+    <a href="/user/shopping" class="btn btn-blue btn-sm">See Smart Shopping Plan with Store Prices →</a>
+</div>
+{% endif %}
+
+<!-- Update Modal -->
+<div class="modal-bg" id="updateModal">
+    <div class="modal">
+        <h3>📦 Update Stock — <span id="uName"></span></h3>
+        <form method="POST" id="updateForm">
+            <div class="form-gap">
+                <div><label>New Stock Quantity</label><input type="number" name="new_stock" id="uStock" step="0.01" min="0" required /></div>
+                <div class="modal-btns">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('updateModal')">Cancel</button>
+                    <button type="submit" class="btn btn-green">Update</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Log Usage Modal -->
+<div class="modal-bg" id="usageModal">
+    <div class="modal">
+        <h3>📊 Log Usage — <span id="lgName"></span></h3>
+        <form method="POST" id="usageForm">
+            <div class="form-gap">
+                <div><label>Amount used today (<span id="lgUnit"></span>)</label><input type="number" name="used" step="0.001" min="0" placeholder="0.5" required /></div>
+                <div class="modal-btns">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('usageModal')">Cancel</button>
+                    <button type="submit" class="btn btn-blue">Log</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openUpdate(id, name, stock) {
+    document.getElementById('uName').textContent  = name;
+    document.getElementById('uStock').value       = stock;
+    document.getElementById('updateForm').action  = '/user/update_stock/' + id;
+    document.getElementById('updateModal').classList.add('open');
+}
+function openUsage(id, name, unit) {
+    document.getElementById('lgName').textContent = name;
+    document.getElementById('lgUnit').textContent = unit;
+    document.getElementById('usageForm').action   = '/user/log_usage/' + id;
+    document.getElementById('usageModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(function(m) {
+    m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+{% endblock %}

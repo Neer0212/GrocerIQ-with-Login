@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrocerIQ – Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root { --bg:#0d1117; --surface:#161b22; --border:#21262d; --green:#2ea043; --blue:#388bfd; --red:#f85149; --text:#e6edf3; --muted:#8b949e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; width: min(400px, 95vw); }
+        .logo { font-size: 1.6rem; font-weight: 700; color: var(--green); text-align: center; margin-bottom: 0.3rem; }
+        .logo span { color: var(--blue); }
+        .tagline { text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+        label { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+        input { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 0.6rem 0.9rem; font-family: inherit; font-size: 0.9rem; width: 100%; margin-bottom: 1rem; }
+        input:focus { outline: none; border-color: var(--blue); }
+        .btn { display: block; width: 100%; padding: 0.65rem; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 600; transition: .2s; text-align: center; }
+        .btn-green { background: var(--green); color: #fff; margin-bottom: 0.8rem; }
+        .btn-green:hover { background: #3fb950; }
+        .alert { padding: 0.7rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem; }
+        .alert-error   { background: #3a1010; color: #f85149; border: 1px solid #b22222; }
+        .alert-success { background: #1a3a22; color: #3fb950; border: 1px solid #2ea043; }
+        .alert-info    { background: #0d2144; color: #388bfd; border: 1px solid #1f6feb; }
+        .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+        .footer-link { text-align: center; font-size: 0.85rem; color: var(--muted); }
+        .footer-link a { color: var(--blue); text-decoration: none; }
+        .demo-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-top: 1.5rem; font-size: 0.82rem; }
+        .demo-box strong { color: var(--muted); display: block; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+        .demo-row { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+        .demo-row:last-child { border-bottom: none; }
+        .demo-row span:first-child { font-family: monospace; color: var(--text); }
+        .demo-row span:last-child { color: var(--muted); }
+        .demo-label { font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 600; }
+        .demo-user    { background: #0d2144; color: #388bfd; }
+        .demo-manager { background: #2a1a4a; color: #a371f7; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="logo">Grocer<span>IQ</span></div>
+    <div class="tagline">AI-Based Grocery Intelligence System</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/login">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter your username" required autofocus />
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required />
+        <button type="submit" class="btn btn-green">Log In</button>
+    </form>
+
+    <div class="footer-link">
+        New user? <a href="/register">Create an account</a>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Demo credentials helper -->
+    <div class="demo-box">
+        <strong>Demo Accounts</strong>
+        <div class="demo-row">
+            <span>user1 / pass123</span>
+            <span class="demo-label demo-user">user</span>
+        </div>
+        <div class="demo-row">
+            <span>user2 / pass123</span>
+            <span class="demo-label demo-user">user</span>
+        </div>
+        <div class="demo-row">
+            <span>dmart / dmart123</span>
+            <span class="demo-label demo-manager">manager</span>
+        </div>
+        <div class="demo-row">
+            <span>blinkit / blink123</span>
+            <span class="demo-label demo-manager">manager</span>
+        </div>
+        <div class="demo-row">
+            <span>reliance / reli123</span>
+            <span class="demo-label demo-manager">manager</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Store Manager{% endblock %}
+
+{% block content %}
+<h1>🏪 {{ store_name }} — Manager Dashboard</h1>
+<p class="subtitle">Manage your store's prices and track what customers need</p>
+
+<div class="grid2" style="gap:1.5rem; align-items:start;">
+
+    <!-- ── LEFT: My Store Prices ── -->
+    <div>
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div class="section-hdr">💰 My Store Prices</div>
+            {% if my_prices %}
+            <table>
+                <thead>
+                    <tr><th>Item</th><th>Price (₹)</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for p in my_prices %}
+                <tr>
+                    <td><strong>{{ p.item_name }}</strong></td>
+                    <td class="mono" style="color:var(--green);">₹{{ p.price }}</td>
+                    <td style="display:flex; gap:0.4rem;">
+                        <button class="btn btn-ghost btn-sm" onclick="openEditPrice({{ p.id }}, '{{ p.item_name }}', {{ p.price }})">Edit</button>
+                        <form method="POST" action="/manager/delete_price/{{ p.id }}" style="display:inline;" onsubmit="return confirm('Remove price for {{ p.item_name }}?');">
+                            <button class="btn btn-red btn-sm" type="submit">✕</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty" style="padding:1.5rem;">
+                <p>No prices added yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Add Price Form -->
+        <div class="card">
+            <div class="section-hdr">➕ Add / Update Price</div>
+            <form method="POST" action="/manager/add_price">
+                <div class="form-gap">
+                    <div>
+                        <label>Item Name</label>
+                        <input type="text" name="item_name" placeholder="e.g. Milk" list="common-items" required />
+                        <datalist id="common-items">
+                            <option>Milk</option><option>Rice</option><option>Wheat Flour</option>
+                            <option>Cooking Oil</option><option>Sugar</option><option>Dal</option>
+                            <option>Tomatoes</option><option>Onions</option><option>Tea Powder</option>
+                            <option>Salt</option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label>Your Store's Price (₹)</label>
+                        <input type="number" name="price" step="0.01" min="0" placeholder="52.00" required />
+                    </div>
+                    <button type="submit" class="btn btn-purple">Save Price</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: Customer Activity ── -->
+    <div class="card">
+        <div class="section-hdr">👥 Customer Shopping Activity</div>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1rem;">
+            Items your customers need to buy soon. Green rows = your store is the cheapest for that item.
+        </p>
+
+        {% if customer_activity %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Item</th>
+                    <th>Qty Needed</th>
+                    <th>Priority</th>
+                    <th>Your Price</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in customer_activity %}
+            <tr style="{{ 'background: rgba(46,160,67,0.07);' if row.is_cheapest else '' }}">
+                <td style="color:var(--muted); font-size:0.85rem;">{{ row.username }}</td>
+                <td><strong>{{ row.item_name }}</strong></td>
+                <td class="mono">{{ row.suggested_qty }} {{ row.unit }}</td>
+                <td><span class="badge badge-{{ row.priority | lower }}">{{ row.priority }}</span></td>
+                <td class="mono">
+                    {% if row.my_price %}
+                        <span style="color:{{ 'var(--green)' if row.is_cheapest else 'var(--text)' }};">
+                            ₹{{ row.my_price }}
+                        </span>
+                    {% else %}
+                        <span style="color:var(--muted); font-style:italic;">not listed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.is_cheapest %}
+                        <span style="font-size:0.75rem; color:var(--green); font-weight:600;">✓ Cheapest</span>
+                    {% elif row.my_price %}
+                        <span style="font-size:0.75rem; color:var(--muted);">Not cheapest</span>
+                    {% else %}
+                        <span style="font-size:0.75rem; color:var(--yellow);">Add price</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty" style="padding:2rem;">
+            <p style="font-size:1.5rem; margin-bottom:0.5rem;">🎉</p>
+            <p>No customers need to restock right now.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Edit Price Modal -->
+<div class="modal-bg" id="editPriceModal">
+    <div class="modal">
+        <h3>✏️ Edit Price — <span id="epItem"></span></h3>
+        <form method="POST" id="editPriceForm">
+            <div class="form-gap">
+                <div>
+                    <label>New Price (₹)</label>
+                    <input type="number" name="new_price" id="epPrice" step="0.01" min="0" required />
+                </div>
+                <div class="modal-btns">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('editPriceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-purple">Update Price</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openEditPrice(id, item, price) {
+    document.getElementById('epItem').textContent   = item;
+    document.getElementById('epPrice').value        = price;
+    document.getElementById('editPriceForm').action = '/manager/update_price/' + id;
+    document.getElementById('editPriceModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(function(m) {
+    m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+{% endblock %}

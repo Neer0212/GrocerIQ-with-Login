@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Smart Shopping{% endblock %}
+
+{% block content %}
+<h1>🛒 Smart Shopping Plan</h1>
+<p class="subtitle">AI tells you what to buy and where to get it cheapest</p>
+
+{% if plan %}
+
+{% set total_saving = namespace(val=0) %}
+{% for item in plan %}{% if item.savings %}{% set total_saving.val = total_saving.val + item.savings %}{% endif %}{% endfor %}
+
+<div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.5rem; margin-bottom:1.5rem; display:flex; gap:2rem; flex-wrap:wrap;">
+    <div><span style="font-size:1.4rem; font-weight:700; font-family:monospace;">{{ plan | length }}</span> <span style="color:var(--muted); font-size:0.85rem;">items to buy</span></div>
+    <div><span style="font-size:1.4rem; font-weight:700; font-family:monospace; color:var(--yellow);">₹{{ "%.0f"|format(total_saving.val) }}</span> <span style="color:var(--muted); font-size:0.85rem;">saved vs costliest store</span></div>
+</div>
+
+{% for item in plan %}
+<div class="card" style="margin-bottom:1rem; border-left:4px solid {{ 'var(--red)' if item.priority == 'URGENT' else 'var(--yellow)' }};">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.3rem;">
+                <strong style="font-size:1.05rem;">{{ item.name }}</strong>
+                <span class="badge badge-{{ item.priority | lower }}">{{ item.priority }}</span>
+                <span class="tag">{{ item.category }}</span>
+            </div>
+            <div style="color:var(--muted); font-size:0.85rem;">
+                Runs out in <strong style="color:var(--text);">{{ item.days_left }} days</strong>
+                &nbsp;·&nbsp; Buy <strong style="color:var(--blue);">{{ item.suggested_qty }} {{ item.unit }}</strong>
+            </div>
+        </div>
+        {% if item.best_store %}
+        <div style="text-align:right;">
+            <div style="font-size:0.72rem; color:var(--muted);">BEST OPTION</div>
+            <div style="font-size:1.4rem; font-weight:700; color:var(--green); font-family:monospace;">₹{{ "%.0f"|format(item.best_price * item.suggested_qty) }}</div>
+            <div style="font-weight:600; font-size:0.9rem;">{{ item.best_store }}</div>
+            {% if item.savings > 0 %}<div style="font-size:0.78rem; color:var(--yellow);">Save ₹{{ "%.0f"|format(item.savings) }}</div>{% endif %}
+        </div>
+        {% else %}
+        <div style="color:var(--muted); font-size:0.85rem; font-style:italic;">No price data yet</div>
+        {% endif %}
+    </div>
+
+    {% if item.all_prices %}
+    <div style="margin-top:0.8rem; padding-top:0.8rem; border-top:1px solid var(--border);">
+        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.4px;">Store Comparison</div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        {% for p in item.all_prices %}
+            <div style="background:{{ 'rgba(46,160,67,0.15)' if p.is_best else 'var(--bg)' }}; border:1px solid {{ 'var(--green)' if p.is_best else 'var(--border)' }}; border-radius:6px; padding:0.45rem 0.8rem; min-width:85px;">
+                <div style="font-size:0.75rem; color:var(--muted);">{{ p.store }}</div>
+                <div style="font-family:monospace; font-weight:600; color:{{ 'var(--green)' if p.is_best else 'var(--text)' }};">₹{{ p.price }}</div>
+                {% if p.is_best %}<div style="font-size:0.65rem; color:var(--green);">✓ Cheapest</div>{% endif %}
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card empty">
+    <p style="font-size:2.5rem; margin-bottom:0.5rem;">🎉</p>
+    <p style="font-size:1.1rem; font-weight:600; margin-bottom:0.3rem;">You're all stocked up!</p>
+    <p style="color:var(--muted);">No items running low in the next 5 days.</p>
+    <a href="/user/dashboard" class="btn btn-ghost" style="margin-top:1rem; display:inline-flex;">← Back to Dashboard</a>
+</div>
+{% endif %}
+{% endblock %}

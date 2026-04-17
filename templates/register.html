@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrocerIQ – Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root { --bg:#0d1117; --surface:#161b22; --border:#21262d; --green:#2ea043; --blue:#388bfd; --red:#f85149; --text:#e6edf3; --muted:#8b949e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; width: min(400px, 95vw); }
+        .logo { font-size: 1.6rem; font-weight: 700; color: var(--green); text-align: center; margin-bottom: 0.3rem; }
+        .logo span { color: var(--blue); }
+        .tagline { text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+        label { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+        input { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 0.6rem 0.9rem; font-family: inherit; font-size: 0.9rem; width: 100%; margin-bottom: 1rem; }
+        input:focus { outline: none; border-color: var(--blue); }
+        .btn { display: block; width: 100%; padding: 0.65rem; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 600; transition: .2s; text-align: center; text-decoration: none; }
+        .btn-green { background: var(--green); color: #fff; margin-bottom: 0.8rem; }
+        .btn-green:hover { background: #3fb950; }
+        .alert { padding: 0.7rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem; }
+        .alert-error   { background: #3a1010; color: #f85149; border: 1px solid #b22222; }
+        .alert-success { background: #1a3a22; color: #3fb950; border: 1px solid #2ea043; }
+        .footer-link { text-align: center; font-size: 0.85rem; color: var(--muted); }
+        .footer-link a { color: var(--blue); text-decoration: none; }
+        .note { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.7rem 1rem; font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="logo">Grocer<span>IQ</span></div>
+    <div class="tagline">Create a new account</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="note">
+        📝 Registration is for <strong>household users</strong> only.<br>
+        Store managers are added by the admin.
+    </div>
+
+    <form method="POST" action="/register">
+        <label>Choose a Username</label>
+        <input type="text" name="username" placeholder="e.g. rahul_patel" required autofocus />
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Choose a password" required />
+        <label>Confirm Password</label>
+        <input type="password" name="confirm" placeholder="Re-enter password" required />
+        <button type="submit" class="btn btn-green">Create Account</button>
+    </form>
+
+    <div class="footer-link">
+        Already have an account? <a href="/login">Log in</a>
+    </div>
+</div>
+</body>
+</html>
