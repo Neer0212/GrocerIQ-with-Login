@@ -127,14 +127,14 @@ http://127.0.0.1:5000/
 ## 🧑‍💻 Authors
 
 **Neer Marvaniya**
-*BTech CE – Semester IV
-*Python for Data Science (BTCE403T)
-*Institute of Advanced Research, Gandhinagar
+* BTech CE – Semester IV
+* Python for Data Science (BTCE403T)
+* Institute of Advanced Research, Gandhinagar
 
 **Veer Parsaniya**
-*BTech CE – Semester IV
-*Python for Data Science (BTCE403T)
-*Institute of Advanced Research, Gandhinagar
+* BTech CE – Semester IV
+* Python for Data Science (BTCE403T)
+* Institute of Advanced Research, Gandhinagar
 
 ---
 
